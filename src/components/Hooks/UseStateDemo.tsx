@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, ChangeEvent } from 'react'
 import './HooksCommon.css'
 
 /**
@@ -21,14 +21,28 @@ import './HooksCommon.css'
  * - 每次组件重新渲染时，useState返回的状态值是最新的
  * - setState函数是稳定的，不会在重新渲染时改变
  * - 可以多次调用useState来管理多个独立的状态
+ * - TypeScript会自动推断类型，也可以显式指定类型
  */
 
 /**
- * 基础计数器示例
+ * 用户信息类型定义
  */
-function Counter() {
+interface User {
+  name: string
+  age: number
+  email: string
+}
+
+/**
+ * 基础计数器示例
+ * 展示useState的基本用法
+ * 
+ * @returns JSX元素
+ */
+function Counter(): JSX.Element {
   // 使用useState初始化状态，初始值为0
-  const [count, setCount] = useState(0)
+  // TypeScript会自动推断count为number类型，setCount为React.Dispatch<React.SetStateAction<number>>
+  const [count, setCount] = useState<number>(0)
 
   return (
     <div className="demo-box">
@@ -46,20 +60,34 @@ function Counter() {
 /**
  * 函数式更新示例
  * 当新状态依赖于旧状态时，应该使用函数式更新
+ * 
+ * 函数式更新的优势：
+ * - 避免闭包陷阱
+ * - 支持批量更新
+ * - 确保获取最新的状态值
+ * 
+ * @returns JSX元素
  */
-function FunctionalUpdate() {
-  const [count, setCount] = useState(0)
+function FunctionalUpdate(): JSX.Element {
+  const [count, setCount] = useState<number>(0)
 
-  // ❌ 错误方式：在快速点击时可能丢失更新
-  const handleIncrementWrong = () => {
+  /**
+   * 错误方式：在快速点击时可能丢失更新
+   * 因为两次setCount都基于同一个count值
+   */
+  const handleIncrementWrong = (): void => {
     setCount(count + 1)
     setCount(count + 1) // 这两次调用都基于同一个count值
   }
 
-  // ✅ 正确方式：使用函数式更新
-  const handleIncrementRight = () => {
-    setCount(prevCount => prevCount + 1)
-    setCount(prevCount => prevCount + 1) // 每次都能获取最新的状态
+  /**
+   * 正确方式：使用函数式更新
+   * 每次都能获取最新的状态值
+   */
+  const handleIncrementRight = (): void => {
+    // 使用函数式更新，prevCount是当前最新的状态值
+    setCount((prevCount) => prevCount + 1)
+    setCount((prevCount) => prevCount + 1) // 每次都能获取最新的状态
   }
 
   return (
@@ -82,32 +110,50 @@ function FunctionalUpdate() {
 /**
  * 对象状态示例
  * 管理对象类型的状态
+ * 
+ * 注意：
+ * - 更新对象时需要使用展开运算符，保持不可变性
+ * - TypeScript会检查对象属性的类型
+ * 
+ * @returns JSX元素
  */
-function ObjectState() {
-  // 初始值是一个对象
-  const [user, setUser] = useState({
+function ObjectState(): JSX.Element {
+  // 初始值是一个对象，类型为User
+  const [user, setUser] = useState<User>({
     name: '',
     age: 0,
     email: ''
   })
 
-  // 更新对象状态时，需要展开旧对象，只更新需要的属性
-  const updateName = (name) => {
-    setUser(prevUser => ({
+  /**
+   * 更新用户姓名
+   * @param name - 新的姓名
+   */
+  const updateName = (name: string): void => {
+    // 更新对象状态时，需要展开旧对象，只更新需要的属性
+    setUser((prevUser) => ({
       ...prevUser, // 展开旧对象的所有属性
       name // 更新name属性
     }))
   }
 
-  const updateAge = (age) => {
-    setUser(prevUser => ({
+  /**
+   * 更新用户年龄
+   * @param age - 新的年龄（字符串，需要转换为数字）
+   */
+  const updateAge = (age: string): void => {
+    setUser((prevUser) => ({
       ...prevUser,
-      age: parseInt(age) || 0
+      age: parseInt(age) || 0 // 转换为数字，如果转换失败则使用0
     }))
   }
 
-  const updateEmail = (email) => {
-    setUser(prevUser => ({
+  /**
+   * 更新用户邮箱
+   * @param email - 新的邮箱
+   */
+  const updateEmail = (email: string): void => {
+    setUser((prevUser) => ({
       ...prevUser,
       email
     }))
@@ -122,7 +168,7 @@ function ObjectState() {
           <input 
             type="text" 
             value={user.name}
-            onChange={(e) => updateName(e.target.value)}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => updateName(e.target.value)}
             placeholder="输入姓名"
           />
         </label>
@@ -131,7 +177,7 @@ function ObjectState() {
           <input 
             type="number" 
             value={user.age}
-            onChange={(e) => updateAge(e.target.value)}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => updateAge(e.target.value)}
             placeholder="输入年龄"
           />
         </label>
@@ -140,7 +186,7 @@ function ObjectState() {
           <input 
             type="email" 
             value={user.email}
-            onChange={(e) => updateEmail(e.target.value)}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => updateEmail(e.target.value)}
             placeholder="输入邮箱"
           />
         </label>
@@ -155,27 +201,54 @@ function ObjectState() {
 /**
  * 数组状态示例
  * 管理数组类型的状态
+ * 
+ * 数组操作的常见模式：
+ * - 添加：使用展开运算符 [...items, newItem]
+ * - 删除：使用filter方法
+ * - 更新：使用map方法
+ * 
+ * @returns JSX元素
  */
-function ArrayState() {
-  const [items, setItems] = useState(['React', 'Vue'])
-  const [newItem, setNewItem] = useState('')
+function ArrayState(): JSX.Element {
+  // 数组类型的状态，元素类型为string
+  const [items, setItems] = useState<string[]>(['React', 'Vue'])
+  const [newItem, setNewItem] = useState<string>('')
 
-  // 添加元素：使用展开运算符
-  const addItem = () => {
+  /**
+   * 添加元素：使用展开运算符
+   */
+  const addItem = (): void => {
     if (newItem.trim()) {
       setItems([...items, newItem])
       setNewItem('')
     }
   }
 
-  // 删除元素：使用filter方法
-  const removeItem = (index) => {
+  /**
+   * 删除元素：使用filter方法
+   * @param index - 要删除的元素的索引
+   */
+  const removeItem = (index: number): void => {
     setItems(items.filter((_, i) => i !== index))
   }
 
-  // 更新元素：使用map方法
-  const updateItem = (index, newValue) => {
+  /**
+   * 更新元素：使用map方法
+   * @param index - 要更新的元素的索引
+   * @param newValue - 新的值
+   */
+  const updateItem = (index: number, newValue: string): void => {
     setItems(items.map((item, i) => i === index ? newValue : item))
+  }
+
+  /**
+   * 处理键盘事件，按Enter键添加项目
+   * @param e - 键盘事件
+   */
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>): void => {
+    if (e.key === 'Enter') {
+      addItem()
+    }
   }
 
   return (
@@ -185,8 +258,8 @@ function ArrayState() {
         <input 
           type="text" 
           value={newItem}
-          onChange={(e) => setNewItem(e.target.value)}
-          onKeyPress={(e) => e.key === 'Enter' && addItem()}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => setNewItem(e.target.value)}
+          onKeyPress={handleKeyPress}
           placeholder="输入新项目"
         />
         <button onClick={addItem}>添加</button>
@@ -196,7 +269,7 @@ function ArrayState() {
           <li key={index}>
             <input 
               value={item}
-              onChange={(e) => updateItem(index, e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => updateItem(index, e.target.value)}
             />
             <button onClick={() => removeItem(index)}>删除</button>
           </li>
@@ -209,16 +282,23 @@ function ArrayState() {
 /**
  * 惰性初始化示例
  * 当初始值需要通过复杂计算得到时，使用函数形式
+ * 
+ * 惰性初始化的优势：
+ * - 只在首次渲染时执行
+ * - 避免每次渲染都重新计算
+ * - 适用于计算成本高的初始值
+ * 
+ * @returns JSX元素
  */
-function LazyInitialization() {
+function LazyInitialization(): JSX.Element {
   // 惰性初始化：传入一个函数，只在首次渲染时执行
-  const [expensiveValue, setExpensiveValue] = useState(() => {
+  const [expensiveValue, setExpensiveValue] = useState<number>(() => {
     console.log('只在首次渲染时执行')
     // 模拟复杂计算
     return Math.random() * 100
   })
 
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState<number>(0)
 
   return (
     <div className="demo-box">
@@ -235,8 +315,10 @@ function LazyInitialization() {
 
 /**
  * 主演示组件
+ * 
+ * @returns JSX元素
  */
-function UseStateDemo() {
+function UseStateDemo(): JSX.Element {
   return (
     <div className="hooks-demo-container">
       <h2>useState Hook 详解</h2>
@@ -263,6 +345,7 @@ function UseStateDemo() {
           <li>初始值计算复杂时，使用函数形式的惰性初始化</li>
           <li>可以多次调用useState来管理多个独立的状态</li>
           <li>状态更新是异步的，不要期望立即获取更新后的值</li>
+          <li>使用TypeScript为状态添加类型，提高代码安全性</li>
         </ul>
       </section>
     </div>

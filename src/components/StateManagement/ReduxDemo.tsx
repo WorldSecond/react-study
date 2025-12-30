@@ -1,5 +1,6 @@
 import { useSelector, useDispatch } from 'react-redux'
 import { increment, decrement, incrementByAmount, reset } from '../../store/redux/counterSlice'
+import { RootState, AppDispatch } from '../../store/redux/store'
 import './StateManagement.css'
 
 /**
@@ -18,13 +19,22 @@ import './StateManagement.css'
  * - 内置Immer，可以直接修改state
  * - 减少了样板代码
  * - 更好的TypeScript支持
+ * 
+ * TypeScript集成：
+ * - 使用RootState类型获取store的类型
+ * - 使用AppDispatch类型获取dispatch的类型
+ * - useSelector和useDispatch会自动推断类型
+ * 
+ * @returns JSX元素
  */
-function ReduxDemo() {
+function ReduxDemo(): JSX.Element {
   // 使用useSelector从store中获取状态
-  const count = useSelector((state) => state.counter.value)
+  // RootState类型确保类型安全
+  const count = useSelector((state: RootState) => state.counter.value)
   
   // 使用useDispatch获取dispatch函数
-  const dispatch = useDispatch()
+  // AppDispatch类型确保dispatch的类型安全
+  const dispatch = useDispatch<AppDispatch>()
 
   return (
     <div className="state-management-demo">
@@ -59,6 +69,7 @@ function ReduxDemo() {
           <li><strong>纯函数reducer</strong>：使用纯函数来描述状态如何更新</li>
           <li><strong>可预测</strong>：相同的state和action总是产生相同的结果</li>
           <li><strong>强大的DevTools</strong>：可以追踪所有状态变化</li>
+          <li><strong>TypeScript支持</strong>：完整的类型定义，提供类型安全</li>
         </ul>
       </section>
 

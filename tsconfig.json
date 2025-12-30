@@ -1,0 +1,45 @@
+{
+  "compilerOptions": {
+    // 目标 JavaScript 版本
+    "target": "ES2020",
+    // 使用最新的模块系统
+    "useDefineForClassFields": true,
+    // 库文件，包含 DOM 和 ES2020 的类型定义
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    // 模块系统
+    "module": "ESNext",
+    // 跳过类型检查的库文件
+    "skipLibCheck": true,
+
+    /* Bundler mode - 适用于 Vite */
+    // 模块解析策略
+    "moduleResolution": "bundler",
+    // 允许导入 .tsx 文件
+    "allowImportingTsExtensions": true,
+    // 解析配置
+    "resolveJsonModule": true,
+    // 隔离模块
+    "isolatedModules": true,
+    // 不生成声明文件（Vite 会处理）
+    "noEmit": true,
+    // 使用 JSX
+    "jsx": "react-jsx",
+
+    /* Linting - 类型检查严格模式 */
+    // 严格模式
+    "strict": true,
+    // 不允许隐式 any
+    "noUnusedLocals": true,
+    // 不允许未使用的参数
+    "noUnusedParameters": true,
+    // 不允许隐式返回
+    "noImplicitReturns": true,
+    // 不允许 fallthrough 的 case
+    "noFallthroughCasesInSwitch": true
+  },
+  // 包含的文件
+  "include": ["src"],
+  // 引用配置
+  "references": [{ "path": "./tsconfig.node.json" }]
+}
+

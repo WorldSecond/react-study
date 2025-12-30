@@ -6,9 +6,18 @@ import './StateManagement.css'
  * 
  * Zustand是一个轻量级的状态管理库
  * 相比Redux，它更简单、更灵活
+ * 
+ * TypeScript支持：
+ * - Zustand有优秀的TypeScript支持
+ * - 类型会自动从store定义中推断
+ * - 选择器函数会自动推断返回类型
+ * 
+ * @returns JSX元素
  */
-function ZustandDemo() {
+function ZustandDemo(): JSX.Element {
   // 直接使用store，不需要Provider
+  // 使用选择器函数，只订阅需要的状态，避免不必要的渲染
+  // TypeScript会自动推断count的类型为number
   const count = useCounterStore((state) => state.count)
   const increment = useCounterStore((state) => state.increment)
   const decrement = useCounterStore((state) => state.decrement)
@@ -49,6 +58,7 @@ function ZustandDemo() {
           <li><strong>按需订阅</strong>：只订阅需要的状态，避免不必要的渲染</li>
           <li><strong>轻量级</strong>：包体积小，性能优秀</li>
           <li><strong>灵活</strong>：支持中间件，可以扩展功能</li>
+          <li><strong>TypeScript友好</strong>：完整的类型推断支持</li>
         </ul>
       </section>
 

@@ -16,8 +16,21 @@ import './index.css'
  * 3. RecoilRoot: Recoil状态管理的提供者
  * 
  * 注意：在实际项目中，通常只使用一种状态管理方案
+ * 
+ * React.StrictMode的作用：
+ * - 识别不安全的生命周期
+ * - 警告使用过时的API
+ * - 检测意外的副作用
+ * - 检测过时的Context API
  */
-ReactDOM.createRoot(document.getElementById('root')).render(
+const rootElement = document.getElementById('root')
+
+// 类型断言：确保rootElement不为null
+if (!rootElement) {
+  throw new Error('找不到id为"root"的元素')
+}
+
+ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     {/* React Router - 提供路由功能 */}
     <BrowserRouter>

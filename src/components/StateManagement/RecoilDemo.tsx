@@ -7,15 +7,37 @@ import './StateManagement.css'
  * 
  * Recoil是Facebook开发的状态管理库
  * 专为React设计，使用原子化状态管理
+ * 
+ * TypeScript支持：
+ * - Recoil有完整的TypeScript支持
+ * - atom的类型会自动推断
+ * - useRecoilState返回的类型是[value, setter]的元组
  */
 function RecoilDemo() {
   // 使用useRecoilState获取状态和更新函数
+  // TypeScript会自动推断count为number类型，setCount为React.SetStateAction<number>
   const [count, setCount] = useRecoilState(countState)
 
-  const increment = () => setCount(count + 1)
-  const decrement = () => setCount(count - 1)
-  const incrementByAmount = (amount) => setCount(count + amount)
-  const reset = () => setCount(0)
+  /**
+   * 增加计数器
+   */
+  const increment = (): void => setCount(count + 1)
+
+  /**
+   * 减少计数器
+   */
+  const decrement = (): void => setCount(count - 1)
+
+  /**
+   * 按指定数量增加
+   * @param amount - 要增加的数量
+   */
+  const incrementByAmount = (amount: number): void => setCount(count + amount)
+
+  /**
+   * 重置计数器
+   */
+  const reset = (): void => setCount(0)
 
   return (
     <div className="state-management-demo">
@@ -48,6 +70,7 @@ function RecoilDemo() {
           <li><strong>React原生</strong>：专为React设计，使用Hooks API</li>
           <li><strong>细粒度更新</strong>：只更新相关的组件</li>
           <li><strong>异步支持</strong>：内置支持异步状态</li>
+          <li><strong>TypeScript支持</strong>：完整的类型定义</li>
         </ul>
       </section>
 

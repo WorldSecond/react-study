@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, ChangeEvent } from 'react'
 import './FunctionComponentDemo.css'
+import { JSX } from 'react/jsx-runtime'
 
 /**
  * 函数组件示例
@@ -21,21 +22,39 @@ import './FunctionComponentDemo.css'
  */
 
 /**
+ * Greeting组件的Props类型定义
+ */
+interface GreetingProps {
+  name: string // 要问候的名字
+}
+
+/**
  * 基础函数组件示例
  * 展示如何创建一个简单的函数组件
+ * 
+ * @param props - 组件属性
+ * @returns JSX元素
  */
-function Greeting({ name }) {
+function Greeting({ name }: GreetingProps): JSX.Element {
   return <h2>你好, {name}!</h2>
 }
 
 /**
  * 带状态的函数组件
  * 使用useState Hook来管理组件内部状态
+ * 
+ * useState Hook说明：
+ * - 用于在函数组件中添加状态
+ * - 返回一个数组：[当前状态值, 更新状态的函数]
+ * - 状态更新会触发组件重新渲染
+ * 
+ * @returns JSX元素
  */
-function Counter() {
+function Counter(): JSX.Element {
   // useState Hook: 用于在函数组件中添加状态
   // 返回一个数组：[当前状态值, 更新状态的函数]
-  const [count, setCount] = useState(0)
+  // TypeScript会自动推断count的类型为number，setCount的类型为React.Dispatch<React.SetStateAction<number>>
+  const [count, setCount] = useState<number>(0)
 
   return (
     <div className="counter">
@@ -48,17 +67,28 @@ function Counter() {
 }
 
 /**
+ * ConditionalRender组件的Props类型定义
+ */
+interface ConditionalRenderProps {
+  isLoggedIn: boolean // 是否已登录
+}
+
+/**
  * 带条件渲染的函数组件
  * 展示如何在函数组件中进行条件渲染
+ * 
+ * 条件渲染的几种方式：
+ * 1. 使用三元运算符
+ * 2. 使用 && 运算符
+ * 3. 使用if语句（在函数体内部）
+ * 
+ * @param props - 组件属性
+ * @returns JSX元素
  */
-function ConditionalRender({ isLoggedIn }) {
-  // 条件渲染的几种方式：
-  // 1. 使用三元运算符
-  // 2. 使用 && 运算符
-  // 3. 使用if语句（在函数体内部）
-  
+function ConditionalRender({ isLoggedIn }: ConditionalRenderProps): JSX.Element {
   return (
     <div>
+      {/* 使用三元运算符进行条件渲染 */}
       {isLoggedIn ? (
         <p>欢迎回来！</p>
       ) : (
@@ -74,9 +104,17 @@ function ConditionalRender({ isLoggedIn }) {
 /**
  * 列表渲染示例
  * 展示如何在函数组件中渲染列表
+ * 
+ * 注意：
+ * - 使用map方法渲染列表时，必须提供key属性
+ * - key应该是稳定、唯一、可预测的值
+ * - 使用index作为key只在列表不会重新排序时可用
+ * 
+ * @returns JSX元素
  */
-function ListDemo() {
-  const items = ['React', 'Vue', 'Angular', 'Svelte']
+function ListDemo(): JSX.Element {
+  // 定义框架列表，类型为string[]
+  const items: string[] = ['React', 'Vue', 'Angular', 'Svelte']
   
   return (
     <ul>
@@ -91,16 +129,32 @@ function ListDemo() {
 /**
  * 事件处理示例
  * 展示如何在函数组件中处理事件
+ * 
+ * React事件处理说明：
+ * - React使用合成事件（SyntheticEvent），是原生事件的跨浏览器包装器
+ * - 事件处理函数通常以handle开头命名
+ * - 可以使用箭头函数或普通函数
+ * 
+ * @returns JSX元素
  */
-function EventHandlerDemo() {
-  const [message, setMessage] = useState('')
+function EventHandlerDemo(): JSX.Element {
+  // 使用useState管理输入框的值
+  const [message, setMessage] = useState<string>('')
 
-  // 事件处理函数
-  const handleClick = () => {
+  /**
+   * 点击事件处理函数
+   * 更新message状态
+   */
+  const handleClick = (): void => {
     setMessage('按钮被点击了！')
   }
 
-  const handleChange = (e) => {
+  /**
+   * 输入框变化事件处理函数
+   * @param e - 输入事件对象
+   */
+  const handleChange = (e: ChangeEvent<HTMLInputElement>): void => {
+    // e.target.value是string类型
     setMessage(e.target.value)
   }
 
@@ -121,9 +175,20 @@ function EventHandlerDemo() {
 /**
  * 主演示组件
  * 整合所有函数组件的示例
+ * 
+ * @returns JSX元素
  */
-function FunctionComponentDemo() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
+function FunctionComponentDemo(): JSX.Element {
+  // 使用useState管理登录状态
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false)
+
+  /**
+   * 处理复选框变化事件
+   * @param e - 复选框变化事件
+   */
+  const handleCheckboxChange = (e: ChangeEvent<HTMLInputElement>): void => {
+    setIsLoggedIn(e.target.checked)
+  }
 
   return (
     <div className="function-component-demo">
@@ -148,7 +213,7 @@ function FunctionComponentDemo() {
           <input 
             type="checkbox" 
             checked={isLoggedIn}
-            onChange={(e) => setIsLoggedIn(e.target.checked)}
+            onChange={handleCheckboxChange}
           />
           登录状态
         </label>
@@ -176,6 +241,7 @@ function FunctionComponentDemo() {
           <li>使用Hooks管理状态和副作用</li>
           <li>合理使用props和state</li>
           <li>提取可复用的逻辑到自定义Hooks</li>
+          <li>使用TypeScript为props和state添加类型定义</li>
         </ul>
       </section>
     </div>

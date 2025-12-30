@@ -17,8 +17,10 @@ import './HooksDemo.css'
  * 1. 只在函数组件的顶层调用Hooks
  * 2. 不要在循环、条件或嵌套函数中调用Hooks
  * 3. 只在React函数组件或自定义Hooks中调用Hooks
+ * 
+ * @returns JSX元素
  */
-function HooksDemo() {
+function HooksDemo(): JSX.Element {
   return (
     <div className="hooks-demo">
       <h2>React Hooks 总览</h2>

@@ -32,8 +32,14 @@ import RefsDemo from './components/Additional/RefsDemo'
  * 
  * 使用React Router进行路由管理
  * 展示了React学习的各个知识点模块
+ * 
+ * React Router v7 特性：
+ * - 声明式路由配置
+ * - 嵌套路由支持
+ * - 代码分割和懒加载
+ * - 类型安全的路由（TypeScript支持）
  */
-function App() {
+function App(): JSX.Element {
   return (
     <div className="app">
       <nav className="nav">
@@ -87,8 +93,10 @@ function App() {
 /**
  * 首页组件
  * 展示项目概览和学习路径
+ * 
+ * @returns 首页JSX元素
  */
-function Home() {
+function Home(): JSX.Element {
   return (
     <div className="home">
       <h2>欢迎来到React学习项目</h2>
